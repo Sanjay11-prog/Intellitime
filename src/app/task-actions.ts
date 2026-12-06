@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { db, tx, logEvent, type Task } from "@/lib/db";
 import { getUser } from "@/lib/auth";
+import { isRealDate } from "@/lib/validate";
 
 async function uid() {
   const u = await getUser();
@@ -15,7 +16,7 @@ function parse(form: FormData) {
   const p = Number(form.get("priority"));
   const priority = [1, 2, 3].includes(p) ? p : 2;
   const d = String(form.get("due_date") ?? "");
-  const due_date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+  const due_date = isRealDate(d) ? d : null; // rejects impossible dates like 2026-02-31
   const m = parseInt(String(form.get("est_minutes") ?? ""), 10);
   const est_minutes = Number.isFinite(m) && m > 0 && m <= 1440 ? m : null;
   return { title, notes, priority, due_date, est_minutes };
