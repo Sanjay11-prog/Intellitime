@@ -23,7 +23,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
       <Nav user={user} active="planner" />
-      <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 glass p-4">
         <label className="text-xs text-white/50">Start time
           <input type="time" name="start" defaultValue={w.startStr} className={`${field} mt-1 block`} />
         </label>
@@ -44,7 +44,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
           </p>
           <ol className="space-y-2">
             {plan.blocks.map((b) => (
-              <li key={b.task.id} data-testid="block" className={`flex gap-4 rounded-xl border-l-4 bg-white/[0.03] p-3 ${PRI[b.task.priority as 1 | 2 | 3]}`}>
+              <li key={b.task.id} data-testid="block" className={`flex gap-4 rounded-xl border-l-4 glass p-3 ${PRI[b.task.priority as 1 | 2 | 3]}`}>
                 <span className="w-28 shrink-0 text-sm tabular-nums text-white/70">{b.start} – {b.end}</span>
                 <span>
                   <span className="block font-medium">{b.task.title}</span>

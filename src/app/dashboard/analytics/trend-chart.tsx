@@ -37,7 +37,7 @@ export default function TrendChart({ daily }: { daily: DayPoint[] }) {
       <div
         role="group"
         aria-label={`Tasks created and completed per ${weekly ? "week" : "day"}. ${totalCompleted} completed and ${totalCreated} created in total.`}
-        className="rounded-xl border border-white/10 bg-white/[0.03] p-3 pt-6"
+        className="rounded-xl border border-white/10 glass p-3 pt-6"
       >
         <div className="flex gap-2">
           <div className="relative h-40 w-7 shrink-0" aria-hidden="true">
@@ -94,7 +94,7 @@ export default function TrendChart({ daily }: { daily: DayPoint[] }) {
         {selected ? describe(selected) : "Tap or hover a bar to see its numbers."}
       </p>
 
-      <details className="rounded-xl border border-white/10 bg-white/[0.03] text-sm">
+      <details className="rounded-xl border border-white/10 glass text-sm">
         <summary className="cursor-pointer p-3 text-white/60">View as table</summary>
         <div className="max-h-64 overflow-auto border-t border-white/10">
           <table className="w-full text-sm">

@@ -17,7 +17,7 @@ export default function AnalyticsError({ error, retry }: { error: unknown; retry
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 p-6 sm:p-8">
-      <div role="alert" className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
+      <div role="alert" className="space-y-4 rounded-2xl border border-white/10 glass p-6 text-center">
         <h1 className="text-lg font-semibold">We couldn&apos;t load your analytics</h1>
         <p className="text-sm text-white/60">
           Something went wrong on our side. Your tasks are safe. Please try again, and if it keeps happening, go back to your dashboard.

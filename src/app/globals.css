@@ -15,3 +15,10 @@ body {
   --color-wine: #1c0a12;
   --color-wine-ink: #2a0a14;
 }
+
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(600px circle at 15% 10%, rgba(201,138,154,0.22), transparent 60%), radial-gradient(500px circle at 85% 85%, rgba(212,180,131,0.14), transparent 60%); }
+
+.glass { background: linear-gradient(135deg, rgba(245,235,224,0.07), rgba(245,235,224,0.02)); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(255,255,255,0.04), 0 8px 32px rgba(0,0,0,0.25); }
+
+@supports not (backdrop-filter: blur(1px)) { .glass { background: rgba(60,25,38,0.85); } }
+@media (prefers-reduced-transparency: reduce) { .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(60,25,38,0.9); } }

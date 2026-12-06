@@ -25,7 +25,7 @@ export default function AuthForm({ mode, action }: Props) {
   }, []);
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <form action={formAction} className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-8">
+      <form action={formAction} className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 glass p-8">
         <h1 className="text-2xl font-semibold">{isReg ? "Create your account" : "Welcome back"}</h1>
         <input ref={tzRef} type="hidden" name="timezone" defaultValue="" />
         {isReg && <input name="name" defaultValue={state.name} placeholder="Full name" className={input} required />}

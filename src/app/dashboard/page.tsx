@@ -37,7 +37,7 @@ export default async function Dashboard() {
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([label, n]) => (
-          <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+          <div key={label} className="rounded-xl border border-white/10 glass p-4">
             <p className="text-2xl font-semibold" data-stat={label}>{n}</p>
             <p className="text-xs text-white/50">{label}</p>
           </div>
@@ -63,7 +63,7 @@ export default async function Dashboard() {
         </section>
       )}
 
-      <form action={addTask} className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <form action={addTask} className="space-y-2 rounded-2xl border border-white/10 glass p-4">
         <TaskFields />
         <button className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-wine-ink">Add task</button>
       </form>

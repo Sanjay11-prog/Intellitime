@@ -9,7 +9,7 @@ export default function TaskItem({ task, today }: { task: Task; today: string })
   const overdue = !done && task.due_date !== null && task.due_date < today;
   const [pl, pc] = PRI[task.priority as 1 | 2 | 3];
   return (
-    <li className="rounded-xl border border-white/10 bg-white/[0.03] p-4" data-testid="task">
+    <li className="rounded-xl border border-white/10 glass p-4" data-testid="task">
       <div className="flex items-start gap-3">
         <form action={toggleTask}>
           <input type="hidden" name="id" value={task.id} />

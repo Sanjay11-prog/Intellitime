@@ -32,7 +32,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {sp.saved === "auto" && <p className="text-sm text-emerald-300" role="status" data-testid="tz-saved">Automatic detection is on. Your browser&apos;s time zone will be used.</p>}
       {sp.error && <p className="text-sm text-red-300" role="alert">That time zone wasn&apos;t valid. Please pick one from the list.</p>}
 
-      <section className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <section className="space-y-4 rounded-2xl border border-white/10 glass p-4">
         <div>
           <h2 className="text-sm font-medium uppercase tracking-wide text-white/50">Time zone</h2>
           <p className="mt-1 text-sm text-white/60">

@@ -21,7 +21,7 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `
 
 function Card({ label, value, sub, id }: { label: string; value: string | number; sub?: string; id: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+    <div className="rounded-xl border border-white/10 glass p-4">
       <p className="text-2xl font-semibold" data-stat={id}>{value}</p>
       <p className="text-xs text-white/50">{label}</p>
       {sub && <p className="mt-1 text-xs text-white/35">{sub}</p>}
@@ -53,7 +53,7 @@ export default async function AnalyticsPage({
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
       <Nav user={user} active="analytics" />
 
-      <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <section className="space-y-3 rounded-2xl border border-white/10 glass p-4">
         <div className="flex flex-wrap gap-1" aria-label="Date range">
           {RANGES.map(([k, l]) => (
             <Link key={k} href={`?range=${k}`} className={pill(range.key === k)}>{l}</Link>
@@ -145,7 +145,7 @@ export default async function AnalyticsPage({
               <h2 className="text-sm font-medium uppercase tracking-wide text-white/50">Most overdue</h2>
               <ul className="space-y-2 text-sm">
                 {a.overdueTasks.map((t) => (
-                  <li key={t.id} className="flex justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <li key={t.id} className="flex justify-between gap-3 rounded-xl border border-white/10 glass p-3">
                     <span>{t.title}</span>
                     <span className="shrink-0 text-red-300">{t.daysOverdue} day{t.daysOverdue === 1 ? "" : "s"} · {PRI_LABEL[t.priority as 1 | 2 | 3]}</span>
                   </li>
@@ -160,7 +160,7 @@ export default async function AnalyticsPage({
               <p className="text-sm text-white/40">Not enough activity in this period for insights yet.</p>
             ) : (
               <ul className="space-y-2 text-sm text-white/80" data-testid="insights">
-                {a.insights.map((s, i) => <li key={i} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">{s}</li>)}
+                {a.insights.map((s, i) => <li key={i} className="rounded-xl border border-white/10 glass p-3">{s}</li>)}
               </ul>
             )}
           </section>
