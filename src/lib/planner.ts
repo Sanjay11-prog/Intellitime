@@ -9,7 +9,11 @@ export type Plan = {
 };
 
 export const DEFAULT_MIN = 30;
-const BREAK = 5;
+// Break length between tasks: whole minutes 0-15, default 5. Same rule as breaks.ts.
+const DEFAULT_BREAK = 5;
+function safeBreak(v: unknown): number {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 15 ? v : DEFAULT_BREAK;
+}
 const PRI_W: Record<number, number> = { 1: 30, 2: 20, 3: 10 };
 
 function dayDiff(a: string, b: string) {
@@ -64,7 +68,8 @@ export function parseWindow(start?: unknown, hours?: unknown, now = new Date(), 
   return { startMin, hours: hrs, availableMinutes, startStr: fmt(startMin) };
 }
 
-export function buildPlan(tasks: Task[], o: { today: string; startMin: number; availableMinutes: number }): Plan {
+export function buildPlan(tasks: Task[], o: { today: string; startMin: number; availableMinutes: number; breakMinutes?: number }): Plan {
+  const breakLen = safeBreak(o.breakMinutes);
   const open = tasks
     .filter((t) => t.status === "todo")
     .map((t) => ({ t, ...score(t, o.today) }))
@@ -75,7 +80,7 @@ export function buildPlan(tasks: Task[], o: { today: string; startMin: number; a
   const overflow: Plan["overflow"] = [];
   for (const { t, reason } of open) {
     const dur = t.est_minutes ?? DEFAULT_MIN;
-    const gap = blocks.length ? BREAK : 0;
+    const gap = blocks.length ? breakLen : 0;
     if (cursor + gap + dur <= end) {
       cursor += gap;
       blocks.push({ task: t, start: fmt(cursor), end: fmt(cursor + dur), reason });

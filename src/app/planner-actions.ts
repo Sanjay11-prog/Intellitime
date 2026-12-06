@@ -22,7 +22,7 @@ export async function askAI(_: AdviceState, form: FormData): Promise<AdviceState
   const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ? AND status = 'todo'").all(user.id) as Task[];
   if (tasks.length === 0) return { error: "Add some tasks first, then ask for advice." };
   const planTasks = form.get("split") === "1" ? splitTasks(tasks) : tasks;
-  const plan = buildPlan(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
+  const plan = buildPlan(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes, breakMinutes: user.break_minutes });
   const facts = planFacts(plan, today);
   const pri = ["", "High", "Medium", "Low"];
   const prompt = [

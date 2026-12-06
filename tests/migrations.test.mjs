@@ -22,7 +22,7 @@ test("fresh database migrates to the latest version with the new column", () => 
   try {
     const out = openWith(cwd, `console.log(db.prepare("PRAGMA user_version").get().user_version + "|" + db.prepare("PRAGMA table_info(users)").all().map(c=>c.name).join(","));`);
     const [v, cols] = out.split("|");
-    assert.equal(Number(v), 3);
+    assert.equal(Number(v), 4);
     assert.ok(cols.includes("timezone") && cols.includes("timezone_manual"));
     assert.equal(fs.existsSync(path.join(cwd, "data", "backups")), false, "a brand-new database needs no backup");
   } finally { fs.rmSync(cwd, { recursive: true, force: true }); }
@@ -46,7 +46,7 @@ test("existing v2 database: v3 keeps all data, defaults to automatic, and takes 
 
     const out = openWith(cwd, `console.log(JSON.stringify({v: db.prepare("PRAGMA user_version").get().user_version, u: db.prepare("SELECT name,timezone,timezone_manual FROM users").all(), t: db.prepare("SELECT title FROM tasks").all(), e: db.prepare("SELECT COUNT(*) n FROM task_events").get().n}));`);
     const r = JSON.parse(out);
-    assert.equal(r.v, 3);
+    assert.equal(r.v, 4);
     assert.deepEqual(r.u, [{ name: "A", timezone: "Asia/Kolkata", timezone_manual: 0 }]);
     assert.deepEqual(r.t, [{ title: "keep me" }]);
     assert.equal(r.e, 1);
@@ -61,5 +61,26 @@ test("existing v2 database: v3 keeps all data, defaults to automatic, and takes 
     // Running again changes nothing and makes no second backup.
     openWith(cwd, `db.prepare("SELECT 1").get();`);
     assert.equal(fs.readdirSync(path.join(cwd, "data", "backups")).length, 1);
+  } finally { fs.rmSync(cwd, { recursive: true, force: true }); }
+});
+
+test("v3 database: v4 adds break_minutes (default 5), keeps data, backs up first", () => {
+  const cwd = tmp();
+  try {
+    fs.mkdirSync(path.join(cwd, "data"));
+    const old = new DatabaseSync(path.join(cwd, "data", "intellitime.db"));
+    old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), timezone TEXT, timezone_manual INTEGER NOT NULL DEFAULT 0);
+      INSERT INTO users (name,email,password_hash,timezone) VALUES ('A','a@test.dev','hash','Asia/Kolkata');
+      PRAGMA user_version = 3;`);
+    old.close();
+    const out = openWith(cwd, `console.log(JSON.stringify({v: db.prepare("PRAGMA user_version").get().user_version, u: db.prepare("SELECT name,timezone,break_minutes FROM users").all()}));`);
+    const r = JSON.parse(out);
+    assert.equal(r.v, 4);
+    assert.deepEqual(r.u, [{ name: "A", timezone: "Asia/Kolkata", break_minutes: 5 }]);
+    const b = fs.readdirSync(path.join(cwd, "data", "backups")).filter((f) => f.startsWith("intellitime-before-v4-"));
+    assert.equal(b.length, 1);
+    const bak = new DatabaseSync(path.join(cwd, "data", "backups", b[0]));
+    assert.equal(bak.prepare("PRAGMA user_version").get().user_version, 3);
+    bak.close();
   } finally { fs.rmSync(cwd, { recursive: true, force: true }); }
 });

@@ -67,6 +67,11 @@ const MIGRATIONS: Migration[] = [
     version: 3,
     up: (db) => db.exec("ALTER TABLE users ADD COLUMN timezone_manual INTEGER NOT NULL DEFAULT 0;"),
   },
+  {
+    // Break length between planned tasks (0-15 minutes). Additive only.
+    version: 4,
+    up: (db) => db.exec("ALTER TABLE users ADD COLUMN break_minutes INTEGER NOT NULL DEFAULT 5;"),
+  },
 ];
 
 function backupBeforeMigrating(db: DatabaseSync, from: number) {
@@ -127,6 +132,7 @@ export type User = {
   password_hash: string;
   timezone: string | null; // IANA name, e.g. "Asia/Kolkata"
   timezone_manual: number; // 1 = the user chose it in Settings, so auto-detect must not change it
+  break_minutes: number; // minutes of break between planned tasks (0-15)
 };
 
 export type Task = {

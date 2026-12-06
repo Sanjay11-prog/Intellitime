@@ -39,7 +39,7 @@ export async function getUser(): Promise<Omit<User, "password_hash"> | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
-    const row = db.prepare("SELECT id, name, email, timezone, timezone_manual FROM users WHERE id = ?").get(Number(payload.uid));
+    const row = db.prepare("SELECT id, name, email, timezone, timezone_manual, break_minutes FROM users WHERE id = ?").get(Number(payload.uid));
     return (row as Omit<User, "password_hash">) ?? null;
   } catch {
     return null;

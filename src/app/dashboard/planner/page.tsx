@@ -19,10 +19,11 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
   const today = todayIn(user.timezone);
   const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ?").all(user.id) as Task[];
   const planTasks = sp.split === "1" ? splitTasks(tasks) : tasks;
-  const plan = buildPlan(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
+  const breakMinutes = user.break_minutes;
+  const plan = buildPlan(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes, breakMinutes });
   const hasOpen = plan.blocks.length + plan.overflow.length > 0;
   const risks = deadlineRisks(plan.overflow, today);
-  const fc = forecast(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes, laterMinutes: Math.round(w.hours * 60) }, buildPlan);
+  const fc = forecast(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes, laterMinutes: Math.round(w.hours * 60) }, (ts, win) => buildPlan(ts, { ...win, breakMinutes }));
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
@@ -45,7 +46,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
       {hasOpen && (
         <section className="space-y-3">
           <p className="text-sm text-white/50" data-testid="summary">
-            {plan.usedMinutes} of {plan.availableMinutes} minutes planned. Tasks without an estimate count as {DEFAULT_MIN} minutes, with 5-minute breaks.
+            {plan.usedMinutes} of {plan.availableMinutes} minutes planned. Tasks without an estimate count as {DEFAULT_MIN} minutes, with {breakMinutes}-minute breaks.
           </p>
           <ol className="space-y-2">
             {plan.blocks.map((b) => (
