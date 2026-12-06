@@ -18,7 +18,7 @@ export async function askGemini(prompt: string): Promise<{ text?: string; error?
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 1024, temperature: 0.6 },
+        generationConfig: { maxOutputTokens: 4096, temperature: 0.6 },
       }),
       signal: AbortSignal.timeout(25000),
     });
