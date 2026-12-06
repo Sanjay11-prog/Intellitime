@@ -4,6 +4,7 @@ import { db, type Task } from "@/lib/db";
 import { todayIn } from "@/lib/analytics";
 import { aiEnabled } from "@/lib/gemini";
 import { buildPlan, parseWindow, DEFAULT_MIN } from "@/lib/planner";
+import { deadlineRisks } from "@/lib/schedule";
 import Nav from "../nav";
 import AdviceBox from "./advice-box";
 
@@ -19,6 +20,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
   const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ?").all(user.id) as Task[];
   const plan = buildPlan(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
   const hasOpen = plan.blocks.length + plan.overflow.length > 0;
+  const risks = deadlineRisks(plan.overflow, today);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
@@ -53,6 +55,14 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
               </li>
             ))}
           </ol>
+          {risks.length > 0 && (
+            <div role="alert" data-testid="risks" className="rounded-xl border border-red-400/60 glass p-3 text-sm">
+              <p className="font-medium text-red-300">Deadline risk</p>
+              <ul className="mt-1 space-y-1 text-white/70">
+                {risks.map((r) => <li key={r.task.id}>{r.task.title} <span className="text-white/50">({r.message})</span></li>)}
+              </ul>
+            </div>
+          )}
           {plan.overflow.length > 0 && (
             <div>
               <h2 className="mt-4 text-sm font-medium uppercase tracking-wide text-white/50">Doesn’t fit today</h2>
