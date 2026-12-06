@@ -5,6 +5,7 @@ import { db, type Task } from "@/lib/db";
 import { DEFAULT_MIN } from "@/lib/planner";
 import { analyze, resolveRange, todayIn, MAX_CUSTOM_DAYS, type TaskEvent } from "@/lib/analytics";
 import Nav from "../nav";
+import TrendChart from "./trend-chart";
 
 const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
 const PRI_LABEL = { 1: "High", 2: "Medium", 3: "Low" } as const;
@@ -45,7 +46,6 @@ export default async function AnalyticsPage({
     .prepare("SELECT id, task_id, type, at, priority, due_date, est_minutes FROM task_events WHERE user_id = ? ORDER BY id")
     .all(user.id) as TaskEvent[];
   const a = analyze(tasks, events, range, today, DEFAULT_MIN, tz);
-  const chartMax = Math.max(1, ...a.daily.flatMap((d) => [d.created, d.completed]));
   const pill = (on: boolean) =>
     `rounded-lg px-3 py-1.5 text-sm ${on ? "bg-white/10 text-white" : "text-white/50 hover:text-white"}`;
 
@@ -118,24 +118,7 @@ export default async function AnalyticsPage({
 
           <section className="space-y-2">
             <h2 className="text-sm font-medium uppercase tracking-wide text-white/50">Daily trend</h2>
-            <div
-              role="img"
-              aria-label={`Tasks created and completed per day, ${a.range.from} to ${a.range.to}. ${a.period.completed} completed, ${a.period.created} created.`}
-              className="flex h-32 items-end gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-3"
-              data-testid="trend"
-            >
-              {a.daily.map((d) => (
-                <div key={d.date} className="flex h-full min-w-0 flex-1 items-end justify-center gap-px" title={`${d.date}: ${d.completed} completed, ${d.created} created`}>
-                  <div className="w-full max-w-3 rounded-t bg-white/25" style={{ height: `${(d.created / chartMax) * 100}%` }} />
-                  <div className="w-full max-w-3 rounded-t bg-cyan-400" style={{ height: `${(d.completed / chartMax) * 100}%` }} />
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center justify-between text-xs text-white/40">
-              <span>{a.range.from}</span>
-              <span><span className="text-cyan-300">■</span> completed &nbsp;<span className="text-white/40">■</span> created</span>
-              <span>{a.range.to}</span>
-            </div>
+            <TrendChart key={range.from + "_" + range.to} daily={a.daily} />
           </section>
 
           <section className="space-y-3">
