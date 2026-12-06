@@ -1,0 +1,61 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { getUser } from "@/lib/auth";
+
+async function uid() {
+  const u = await getUser();
+  if (!u) throw new Error("Not signed in");
+  return u.id;
+}
+
+function parse(form: FormData) {
+  const title = String(form.get("title") ?? "").trim().slice(0, 200);
+  const notes = String(form.get("notes") ?? "").trim().slice(0, 1000);
+  const p = Number(form.get("priority"));
+  const priority = [1, 2, 3].includes(p) ? p : 2;
+  const d = String(form.get("due_date") ?? "");
+  const due_date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+  const m = parseInt(String(form.get("est_minutes") ?? ""), 10);
+  const est_minutes = Number.isFinite(m) && m > 0 && m <= 1440 ? m : null;
+  return { title, notes, priority, due_date, est_minutes };
+}
+
+export async function addTask(form: FormData) {
+  const user = await uid();
+  const t = parse(form);
+  if (!t.title) return;
+  db.prepare(
+    "INSERT INTO tasks (user_id, title, notes, priority, due_date, est_minutes) VALUES (?,?,?,?,?,?)"
+  ).run(user, t.title, t.notes, t.priority, t.due_date, t.est_minutes);
+  revalidatePath("/dashboard");
+}
+
+export async function updateTask(form: FormData) {
+  const user = await uid();
+  const t = parse(form);
+  const id = Number(form.get("id"));
+  if (!t.title) return;
+  db.prepare(
+    "UPDATE tasks SET title=?, notes=?, priority=?, due_date=?, est_minutes=? WHERE id=? AND user_id=?"
+  ).run(t.title, t.notes, t.priority, t.due_date, t.est_minutes, id, user);
+  revalidatePath("/dashboard");
+}
+
+export async function toggleTask(form: FormData) {
+  const user = await uid();
+  const id = Number(form.get("id"));
+  db.prepare(
+    `UPDATE tasks SET
+       status = CASE status WHEN 'done' THEN 'todo' ELSE 'done' END,
+       completed_at = CASE status WHEN 'done' THEN NULL ELSE datetime('now') END
+     WHERE id=? AND user_id=?`
+  ).run(id, user);
+  revalidatePath("/dashboard");
+}
+
+export async function deleteTask(form: FormData) {
+  const user = await uid();
+  db.prepare("DELETE FROM tasks WHERE id=? AND user_id=?").run(Number(form.get("id")), user);
+  revalidatePath("/dashboard");
+}
