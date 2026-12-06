@@ -98,7 +98,7 @@ export default function TrendChart({ daily }: { daily: DayPoint[] }) {
         <summary className="cursor-pointer p-3 text-white/60">View as table</summary>
         <div className="max-h-64 overflow-auto border-t border-white/10">
           <table className="w-full text-sm">
-            <thead className="text-left text-xs text-white/40">
+            <thead className="text-left text-xs text-white/40 [&_th]:sticky [&_th]:top-0 [&_th]:bg-wine">
               <tr><th className="p-3 font-normal">{weekly ? "Week" : "Day"}</th><th className="p-3 font-normal">Completed</th><th className="p-3 font-normal">Created</th></tr>
             </thead>
             <tbody>
