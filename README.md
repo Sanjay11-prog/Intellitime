@@ -15,7 +15,7 @@ Open http://localhost:3000
 
 ## Roadmap
 1. Scaffold (done)
-2. Registration & login
+2. Registration & login (done)
 3. Tasks (priority, deadlines)
 4. Dashboard & calendar
 5. Smart daily planner & AI recommendations
