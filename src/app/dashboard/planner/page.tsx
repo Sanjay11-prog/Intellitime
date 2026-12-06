@@ -4,24 +4,25 @@ import { db, type Task } from "@/lib/db";
 import { todayIn } from "@/lib/analytics";
 import { aiEnabled } from "@/lib/gemini";
 import { buildPlan, parseWindow, DEFAULT_MIN } from "@/lib/planner";
-import { deadlineRisks, forecast } from "@/lib/schedule";
+import { deadlineRisks, forecast, splitTasks } from "@/lib/schedule";
 import Nav from "../nav";
 import AdviceBox from "./advice-box";
 
 const PRI = { 1: "border-red-400", 2: "border-amber-400", 3: "border-emerald-400" } as const;
 const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-gold";
 
-export default async function Planner({ searchParams }: { searchParams: Promise<{ start?: string; hours?: string }> }) {
+export default async function Planner({ searchParams }: { searchParams: Promise<{ start?: string; hours?: string; split?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
   const w = parseWindow(sp.start, sp.hours, undefined, user.timezone);
   const today = todayIn(user.timezone);
   const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ?").all(user.id) as Task[];
-  const plan = buildPlan(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
+  const planTasks = sp.split === "1" ? splitTasks(tasks) : tasks;
+  const plan = buildPlan(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
   const hasOpen = plan.blocks.length + plan.overflow.length > 0;
   const risks = deadlineRisks(plan.overflow, today);
-  const fc = forecast(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes, laterMinutes: Math.round(w.hours * 60) }, buildPlan);
+  const fc = forecast(planTasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes, laterMinutes: Math.round(w.hours * 60) }, buildPlan);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
@@ -35,6 +36,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
             {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((h) => <option key={h} value={h}>{h}</option>)}
           </select>
         </label>
+        <label className="flex items-center gap-2 pb-2 text-xs text-white/50"><input type="checkbox" name="split" value="1" defaultChecked={sp.split === "1"} /> Split big tasks (max 90 min)</label>
         <button className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-wine-ink">Plan my day</button>
       </form>
 

@@ -63,3 +63,23 @@ export function forecast(tasks: Task[], o: Win & { laterMinutes?: number }, plan
   misses.sort((a, b) => (a.task.due_date ?? "").localeCompare(b.task.due_date ?? "") || a.task.id - b.task.id);
   return { days, unplaced: left, misses };
 }
+
+export type SplitTask = Task & { parentId?: number };
+
+// Cuts tasks longer than maxBlock into parts (smaller parts first). Pure function.
+export function splitTasks(tasks: Task[], maxBlock = 90): SplitTask[] {
+  const cap = Math.max(15, Math.floor(maxBlock));
+  const out: SplitTask[] = [];
+  for (const t of tasks) {
+    const total = t.est_minutes ?? 0;
+    if (t.status !== "todo" || total <= cap) { out.push(t); continue; }
+    const n = Math.ceil(total / cap);
+    const base = Math.floor(total / n);
+    const extra = total - base * n;
+    for (let k = 1; k <= n; k++) {
+      const title = `${t.title} (Part ${k} of ${n})`;
+      out.push({ ...t, id: t.id + k * 1e9, parentId: t.id, title, est_minutes: base + (k > n - extra ? 1 : 0) });
+    }
+  }
+  return out;
+}
