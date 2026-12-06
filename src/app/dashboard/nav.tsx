@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { logout } from "../actions";
 
-export default function Nav({ name, active }: { name: string; active: "tasks" | "calendar" }) {
+export default function Nav({ name, active }: { name: string; active: "tasks" | "calendar" | "planner" }) {
   const tab = (on: boolean) =>
     `rounded-lg px-3 py-1.5 text-sm ${on ? "bg-white/10 text-white" : "text-white/50 hover:text-white"}`;
   return (
@@ -11,6 +11,7 @@ export default function Nav({ name, active }: { name: string; active: "tasks" | 
         <nav className="mt-3 flex gap-1">
           <Link href="/dashboard" className={tab(active === "tasks")}>Tasks</Link>
           <Link href="/dashboard/calendar" className={tab(active === "calendar")}>Calendar</Link>
+          <Link href="/dashboard/planner" className={tab(active === "planner")}>Planner</Link>
         </nav>
       </div>
       <form action={logout}>

@@ -1,0 +1,72 @@
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/auth";
+import { db, type Task } from "@/lib/db";
+import { todayStr } from "@/lib/dates";
+import { aiEnabled } from "@/lib/gemini";
+import { buildPlan, parseWindow, DEFAULT_MIN } from "@/lib/planner";
+import Nav from "../nav";
+import AdviceBox from "./advice-box";
+
+const PRI = { 1: "border-red-400", 2: "border-amber-400", 3: "border-emerald-400" } as const;
+const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
+
+export default async function Planner({ searchParams }: { searchParams: Promise<{ start?: string; hours?: string }> }) {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const sp = await searchParams;
+  const w = parseWindow(sp.start, sp.hours);
+  const today = todayStr();
+  const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ?").all(user.id) as Task[];
+  const plan = buildPlan(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
+  const hasOpen = plan.blocks.length + plan.overflow.length > 0;
+
+  return (
+    <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
+      <Nav name={user.name} active="planner" />
+      <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <label className="text-xs text-white/50">Start time
+          <input type="time" name="start" defaultValue={w.startStr} className={`${field} mt-1 block`} />
+        </label>
+        <label className="text-xs text-white/50">Hours available
+          <select name="hours" defaultValue={String(w.hours)} className={`${field} mt-1 block`}>
+            {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((h) => <option key={h} value={h}>{h}</option>)}
+          </select>
+        </label>
+        <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-black">Plan my day</button>
+      </form>
+
+      {!hasOpen && <p className="text-sm text-white/40">No open tasks. Add tasks on the Tasks tab and they will be scheduled here.</p>}
+
+      {hasOpen && (
+        <section className="space-y-3">
+          <p className="text-sm text-white/50" data-testid="summary">
+            {plan.usedMinutes} of {plan.availableMinutes} minutes planned. Tasks without an estimate count as {DEFAULT_MIN} minutes, with 5-minute breaks.
+          </p>
+          <ol className="space-y-2">
+            {plan.blocks.map((b) => (
+              <li key={b.task.id} data-testid="block" className={`flex gap-4 rounded-xl border-l-4 bg-white/[0.03] p-3 ${PRI[b.task.priority as 1 | 2 | 3]}`}>
+                <span className="w-28 shrink-0 text-sm tabular-nums text-white/70">{b.start} – {b.end}</span>
+                <span>
+                  <span className="block font-medium">{b.task.title}</span>
+                  <span className="text-xs text-white/50">{b.reason}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          {plan.overflow.length > 0 && (
+            <div>
+              <h2 className="mt-4 text-sm font-medium uppercase tracking-wide text-white/50">Doesn’t fit today</h2>
+              <ul className="mt-2 space-y-1 text-sm text-white/60" data-testid="overflow">
+                {plan.overflow.map((o) => <li key={o.task.id}>{o.task.title} <span className="text-white/40">· {o.reason}</span></li>)}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {hasOpen && (aiEnabled()
+        ? <AdviceBox start={w.startStr} hours={w.hours} />
+        : <p className="rounded-xl border border-white/10 p-4 text-sm text-white/50" data-testid="ai-off">AI coach is off. Add GEMINI_API_KEY to .env.local and restart the server to turn it on. The plan above works without it.</p>)}
+    </main>
+  );
+}
