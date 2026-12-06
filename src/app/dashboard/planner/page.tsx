@@ -101,7 +101,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
       )}
 
 {hasOpen && (aiEnabled()
-        ? <AdviceBox start={w.startStr} hours={w.hours} />
+        ? <AdviceBox start={w.startStr} hours={w.hours} split={sp.split === "1"} />
         : <p className="rounded-xl border border-white/10 p-4 text-sm text-white/50" data-testid="ai-off">AI coach is off. Add GEMINI_API_KEY to .env.local and restart the server to turn it on. The plan above works without it.</p>)}
     </main>
   );

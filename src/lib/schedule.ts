@@ -83,3 +83,17 @@ export function splitTasks(tasks: Task[], maxBlock = 90): SplitTask[] {
   }
   return out;
 }
+
+export type Facts = { available: number; planned: number; free: number; fit: number; notFit: number; risks: Risk[] };
+
+// All numbers the AI Coach is told. The app calculates them; the AI only explains them.
+export function planFacts(plan: Plan, today: string): Facts {
+  return {
+    available: plan.availableMinutes,
+    planned: plan.usedMinutes,
+    free: Math.max(0, plan.availableMinutes - plan.usedMinutes),
+    fit: plan.blocks.length,
+    notFit: plan.overflow.length,
+    risks: deadlineRisks(plan.overflow, today),
+  };
+}
