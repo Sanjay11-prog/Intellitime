@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { db, type User } from "@/lib/db";
 import { createSession, destroySession } from "@/lib/auth";
+import { cleanTimezone } from "@/lib/timezones";
 
 export type FormState = { error?: string; name?: string; email?: string };
 
@@ -20,8 +21,8 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
 
   const hash = await bcrypt.hash(password, 10);
   const res = db
-    .prepare("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)")
-    .run(name, email, hash);
+    .prepare("INSERT INTO users (name, email, password_hash, timezone) VALUES (?, ?, ?, ?)")
+    .run(name, email, hash, cleanTimezone(form.get("timezone")));
   await createSession(Number(res.lastInsertRowid));
   redirect("/dashboard");
 }
@@ -32,6 +33,9 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email) as User | undefined;
   if (!user || !(await bcrypt.compare(password, user.password_hash)))
     return { error: "Incorrect email or password.", email };
+  // Auto-detect: remember the browser's zone, unless the user chose one manually in Settings.
+  const tz = cleanTimezone(form.get("timezone"));
+  if (tz) db.prepare("UPDATE users SET timezone = ? WHERE id = ? AND timezone_manual = 0").run(tz, user.id);
   await createSession(user.id);
   redirect("/dashboard");
 }

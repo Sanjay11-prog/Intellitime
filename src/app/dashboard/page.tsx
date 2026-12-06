@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { db, type Task } from "@/lib/db";
-import { todayStr } from "@/lib/dates";
+import { todayIn } from "@/lib/analytics";
 import Nav from "./nav";
 import { addTask } from "../task-actions";
 import TaskFields from "./task-form";
@@ -10,7 +10,7 @@ import TaskItem from "./task-item";
 export default async function Dashboard() {
   const user = await getUser();
   if (!user) redirect("/login");
-  const today = todayStr();
+  const today = todayIn(user.timezone);
 
   const tasks = db
     .prepare(
@@ -33,7 +33,7 @@ export default async function Dashboard() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 p-6 sm:p-8">
-      <Nav name={user.name} active="tasks" />
+      <Nav user={user} active="tasks" />
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([label, n]) => (

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { db, type Task } from "@/lib/db";
-import { todayStr } from "@/lib/dates";
+import { todayIn } from "@/lib/analytics";
 import Nav from "../nav";
 import TaskItem from "../task-item";
 
@@ -14,16 +14,17 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const user = await getUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
-  const today = todayStr();
+  const today = todayIn(user.timezone);
 
   const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "") ? sp.m! : today.slice(0, 7);
   const [y, m] = valid.split("-").map(Number);
-  const first = new Date(y, m - 1, 1);
-  const offset = (first.getDay() + 6) % 7; // Monday first
-  const total = new Date(y, m, 0).getDate();
-  const prev = new Date(y, m - 2, 1), next = new Date(y, m, 1);
-  const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-  const label = first.toLocaleString("en-US", { month: "long", year: "numeric" });
+  // Month maths is done in UTC on plain calendar dates, so the server's own time zone never matters.
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const offset = (first.getUTCDay() + 6) % 7; // Monday first
+  const total = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const prev = new Date(Date.UTC(y, m - 2, 1)), next = new Date(Date.UTC(y, m, 1));
+  const key = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+  const label = first.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
   const tasks = db
     .prepare("SELECT * FROM tasks WHERE user_id = ? AND due_date LIKE ? ORDER BY priority, id")
@@ -39,7 +40,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
-      <Nav name={user.name} active="calendar" />
+      <Nav user={user} active="calendar" />
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold" data-testid="month">{label}</h2>
         <div className="flex gap-2 text-sm">

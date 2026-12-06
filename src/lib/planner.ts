@@ -35,12 +35,27 @@ export function score(t: Task, today: string) {
 
 const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-export function parseWindow(start?: unknown, hours?: unknown, now = new Date()) {
+// Minutes since midnight "now" in the given IANA zone; falls back to the server's clock if no/invalid zone.
+function minutesIn(now: Date, tz?: string | null): number {
+  if (tz) {
+    try {
+      const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+      const h = Number(p.find((x) => x.type === "hour")?.value);
+      const m = Number(p.find((x) => x.type === "minute")?.value);
+      if (Number.isFinite(h) && Number.isFinite(m)) return (h % 24) * 60 + m;
+    } catch {
+      // invalid zone: use server time below
+    }
+  }
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+export function parseWindow(start?: unknown, hours?: unknown, now = new Date(), tz?: string | null) {
   let startMin: number;
   const m = /^(\d{2}):(\d{2})$/.exec(String(start ?? ""));
   if (m && Number(m[1]) < 24 && Number(m[2]) < 60) startMin = Number(m[1]) * 60 + Number(m[2]);
   else {
-    const n = now.getHours() * 60 + now.getMinutes();
+    const n = minutesIn(now, tz);
     startMin = n < 360 || n > 1260 ? 540 : Math.ceil(n / 15) * 15;
   }
   const h = Number(hours);

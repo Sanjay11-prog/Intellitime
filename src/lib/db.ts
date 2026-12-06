@@ -62,6 +62,11 @@ const MIGRATIONS: Migration[] = [
           FROM tasks WHERE status = 'done' AND completed_at IS NOT NULL;
       `),
   },
+  {
+    // Lets a manual time-zone choice stick (auto-detect never overwrites it). Additive only.
+    version: 3,
+    up: (db) => db.exec("ALTER TABLE users ADD COLUMN timezone_manual INTEGER NOT NULL DEFAULT 0;"),
+  },
 ];
 
 function backupBeforeMigrating(db: DatabaseSync, from: number) {
@@ -115,7 +120,14 @@ export function tx<T>(fn: () => T): T {
   }
 }
 
-export type User = { id: number; name: string; email: string; password_hash: string };
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  password_hash: string;
+  timezone: string | null; // IANA name, e.g. "Asia/Kolkata"
+  timezone_manual: number; // 1 = the user chose it in Settings, so auto-detect must not change it
+};
 
 export type Task = {
   id: number;

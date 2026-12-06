@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { db, type Task } from "@/lib/db";
-import { todayStr } from "@/lib/dates";
+import { todayIn } from "@/lib/analytics";
 import { aiEnabled } from "@/lib/gemini";
 import { buildPlan, parseWindow, DEFAULT_MIN } from "@/lib/planner";
 import Nav from "../nav";
@@ -14,15 +14,15 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
   const user = await getUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
-  const w = parseWindow(sp.start, sp.hours);
-  const today = todayStr();
+  const w = parseWindow(sp.start, sp.hours, undefined, user.timezone);
+  const today = todayIn(user.timezone);
   const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ?").all(user.id) as Task[];
   const plan = buildPlan(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
   const hasOpen = plan.blocks.length + plan.overflow.length > 0;
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
-      <Nav name={user.name} active="planner" />
+      <Nav user={user} active="planner" />
       <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <label className="text-xs text-white/50">Start time
           <input type="time" name="start" defaultValue={w.startStr} className={`${field} mt-1 block`} />

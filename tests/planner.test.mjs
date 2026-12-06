@@ -95,3 +95,21 @@ test("parseWindow: default start before 06:00 or after 21:00 becomes 09:00", () 
 test("parseWindow: window is clipped at midnight", () => {
   assert.equal(parseWindow("23:00", "4").availableMinutes, 60);
 });
+
+test("parseWindow: default start uses the USER's zone, not the server's", () => {
+  const now = new Date("2026-12-06T05:00:00Z");
+  assert.equal(parseWindow(undefined, 4, now, "Asia/Kolkata").startStr, "10:30");      // 10:30 local
+  assert.equal(parseWindow(undefined, 4, now, "Pacific/Auckland").startStr, "18:00");  // 18:00 local
+  assert.equal(parseWindow(undefined, 4, now, "Europe/London").startStr, "09:00");     // 05:00 is before 06:00
+  assert.equal(parseWindow(undefined, 4, now, "America/New_York").startStr, "09:00");  // 00:00 is before 06:00
+});
+
+test("parseWindow: an invalid zone falls back to server time instead of throwing", () => {
+  const now = new Date(2026, 11, 6, 10, 7);
+  assert.equal(parseWindow(undefined, 4, now, "Not/AZone").startStr, "10:15");
+  assert.equal(parseWindow(undefined, 4, now, null).startStr, "10:15");
+});
+
+test("parseWindow: an explicit start time always wins over the zone", () => {
+  assert.equal(parseWindow("14:30", 2, new Date("2026-12-06T05:00:00Z"), "Asia/Kolkata").startStr, "14:30");
+});

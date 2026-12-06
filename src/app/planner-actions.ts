@@ -3,7 +3,7 @@ import { db, type Task } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { askGemini } from "@/lib/gemini";
 import { buildPlan, parseWindow } from "@/lib/planner";
-import { todayStr } from "@/lib/dates";
+import { todayIn } from "@/lib/analytics";
 
 export type AdviceState = { advice?: string; error?: string };
 const last = new Map<number, number>();
@@ -16,8 +16,8 @@ export async function askAI(_: AdviceState, form: FormData): Promise<AdviceState
   if (now - (last.get(user.id) ?? 0) < 8000) return { error: "Please wait a few seconds between requests." };
   last.set(user.id, now);
 
-  const w = parseWindow(form.get("start"), form.get("hours"));
-  const today = todayStr();
+  const w = parseWindow(form.get("start"), form.get("hours"), undefined, user.timezone);
+  const today = todayIn(user.timezone);
   const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ? AND status = 'todo'").all(user.id) as Task[];
   if (tasks.length === 0) return { error: "Add some tasks first, then ask for advice." };
   const plan = buildPlan(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });

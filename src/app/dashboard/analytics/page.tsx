@@ -5,7 +5,6 @@ import { db, type Task } from "@/lib/db";
 import { DEFAULT_MIN } from "@/lib/planner";
 import { analyze, resolveRange, todayIn, MAX_CUSTOM_DAYS, type TaskEvent } from "@/lib/analytics";
 import Nav from "../nav";
-import TzSync from "./tz-sync";
 
 const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
 const PRI_LABEL = { 1: "High", 2: "Medium", 3: "Low" } as const;
@@ -37,7 +36,7 @@ export default async function AnalyticsPage({
   const user = await getUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
-  const tz = (db.prepare("SELECT timezone FROM users WHERE id = ?").get(user.id) as { timezone: string | null } | undefined)?.timezone ?? null;
+  const tz = user.timezone;
   const today = todayIn(tz);
   const range = resolveRange(sp, today);
 
@@ -52,8 +51,7 @@ export default async function AnalyticsPage({
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
-      <Nav name={user.name} active="analytics" />
-      <TzSync current={tz} />
+      <Nav user={user} active="analytics" />
 
       <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <div className="flex flex-wrap gap-1" aria-label="Date range">
@@ -190,7 +188,7 @@ export default async function AnalyticsPage({
           </section>
 
           <p className="text-xs text-white/30">
-            Dates use your time zone{tz ? ` (${tz})` : ""}. Period numbers come from your task history log: undone completions don&apos;t count, and tasks completed before being deleted still do. History starts from when each task was created or completed.
+            Dates use your time zone{tz ? ` (${tz})` : ""}. You can change it in Settings. Period numbers come from your task history log: undone completions don&apos;t count, and tasks completed before being deleted still do. History starts from when each task was created or completed.
           </p>
         </>
       )}
