@@ -7,8 +7,7 @@ fs.mkdirSync(dir, { recursive: true });
 
 const globalForDb = globalThis as unknown as { db?: DatabaseSync };
 
-function open() {
-  const db = new DatabaseSync(path.join(dir, "intellitime.db"));
+function migrate(db: DatabaseSync) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,10 +30,10 @@ function open() {
     );
     CREATE INDEX IF NOT EXISTS idx_tasks_user ON tasks(user_id, status);
   `);
-  return db;
 }
 
-export const db = globalForDb.db ?? open();
+export const db = globalForDb.db ?? new DatabaseSync(path.join(dir, "intellitime.db"));
+migrate(db);
 if (process.env.NODE_ENV !== "production") globalForDb.db = db;
 
 export type User = { id: number; name: string; email: string; password_hash: string };

@@ -28,7 +28,7 @@ export async function addTask(form: FormData) {
   db.prepare(
     "INSERT INTO tasks (user_id, title, notes, priority, due_date, est_minutes) VALUES (?,?,?,?,?,?)"
   ).run(user, t.title, t.notes, t.priority, t.due_date, t.est_minutes);
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
 }
 
 export async function updateTask(form: FormData) {
@@ -39,7 +39,7 @@ export async function updateTask(form: FormData) {
   db.prepare(
     "UPDATE tasks SET title=?, notes=?, priority=?, due_date=?, est_minutes=? WHERE id=? AND user_id=?"
   ).run(t.title, t.notes, t.priority, t.due_date, t.est_minutes, id, user);
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
 }
 
 export async function toggleTask(form: FormData) {
@@ -51,11 +51,11 @@ export async function toggleTask(form: FormData) {
        completed_at = CASE status WHEN 'done' THEN NULL ELSE datetime('now') END
      WHERE id=? AND user_id=?`
   ).run(id, user);
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
 }
 
 export async function deleteTask(form: FormData) {
   const user = await uid();
   db.prepare("DELETE FROM tasks WHERE id=? AND user_id=?").run(Number(form.get("id")), user);
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
 }

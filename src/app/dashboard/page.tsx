@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { db, type Task } from "@/lib/db";
 import { todayStr } from "@/lib/dates";
-import { logout } from "../actions";
+import Nav from "./nav";
 import { addTask } from "../task-actions";
 import TaskFields from "./task-form";
 import TaskItem from "./task-item";
@@ -33,12 +33,7 @@ export default async function Dashboard() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 p-6 sm:p-8">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Hello, {user.name}</h1>
-        <form action={logout}>
-          <button className="rounded-lg border border-white/15 px-3 py-1.5 text-sm">Log out</button>
-        </form>
-      </header>
+      <Nav name={user.name} active="tasks" />
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([label, n]) => (
@@ -48,6 +43,25 @@ export default async function Dashboard() {
           </div>
         ))}
       </section>
+
+      {(overdue > 0 || dueToday > 0) && (
+        <section className="rounded-2xl border border-cyan-400/30 bg-cyan-400/5 p-4" data-testid="focus">
+          <h2 className="text-sm font-medium text-cyan-300">Focus today</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {open
+              .filter((t) => t.due_date && t.due_date <= today)
+              .sort((a, b) => a.priority - b.priority || (a.due_date! < b.due_date! ? -1 : 1))
+              .map((t) => (
+                <li key={t.id} className="flex justify-between gap-3">
+                  <span>{t.title}</span>
+                  <span className={t.due_date! < today ? "text-red-300" : "text-white/50"}>
+                    {t.due_date! < today ? "Overdue" : "Today"}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
 
       <form action={addTask} className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <TaskFields />

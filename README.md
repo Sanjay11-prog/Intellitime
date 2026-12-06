@@ -17,6 +17,6 @@ Open http://localhost:3000
 1. Scaffold (done)
 2. Registration & login (done)
 3. Tasks (priority, deadlines) (done)
-4. Dashboard & calendar
+4. Dashboard & calendar (done)
 5. Smart daily planner & AI recommendations
 6. Analytics, reminders, polish
