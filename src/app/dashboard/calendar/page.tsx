@@ -58,8 +58,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           const open = list.filter((t) => t.status === "todo").length;
           return (
             <Link key={c} href={`?m=${valid}&d=${c}`} data-day={c}
-              className={`min-h-16 rounded-lg border p-1.5 text-left text-xs sm:min-h-20 ${c === selected ? "border-cyan-400" : "border-white/10"} ${c === today ? "bg-cyan-400/10" : "bg-white/[0.03]"}`}>
-              <span className={c === today ? "font-bold text-cyan-300" : "text-white/70"}>{Number(c.slice(8))}</span>
+              className={`min-h-16 rounded-lg border p-1.5 text-left text-xs sm:min-h-20 ${c === selected ? "border-gold" : "border-white/10"} ${c === today ? "bg-gold/10" : "bg-white/[0.03]"}`}>
+              <span className={c === today ? "font-bold text-gold-light" : "text-white/70"}>{Number(c.slice(8))}</span>
               <div className="mt-1 flex flex-wrap gap-1">
                 {list.slice(0, 4).map((t) => (
                   <span key={t.id} className={`h-1.5 w-1.5 rounded-full ${t.status === "done" ? "bg-white/20" : DOT[t.priority as 1 | 2 | 3]}`} />

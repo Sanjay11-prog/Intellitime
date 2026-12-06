@@ -8,7 +8,7 @@ import Nav from "../nav";
 import AdviceBox from "./advice-box";
 
 const PRI = { 1: "border-red-400", 2: "border-amber-400", 3: "border-emerald-400" } as const;
-const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
+const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-gold";
 
 export default async function Planner({ searchParams }: { searchParams: Promise<{ start?: string; hours?: string }> }) {
   const user = await getUser();
@@ -32,7 +32,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
             {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((h) => <option key={h} value={h}>{h}</option>)}
           </select>
         </label>
-        <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-black">Plan my day</button>
+        <button className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-wine-ink">Plan my day</button>
       </form>
 
       {!hasOpen && <p className="text-sm text-white/40">No open tasks. Add tasks on the Tasks tab and they will be scheduled here.</p>}

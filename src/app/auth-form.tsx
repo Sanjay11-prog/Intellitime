@@ -9,7 +9,7 @@ type Props = {
 };
 
 const input =
-  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-cyan-400";
+  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-gold";
 
 export default function AuthForm({ mode, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
@@ -32,12 +32,12 @@ export default function AuthForm({ mode, action }: Props) {
         <input name="email" type="email" defaultValue={state.email} placeholder="Email" className={input} required />
         <input name="password" type="password" placeholder="Password (min 8 characters)" className={input} required />
         {state.error && <p className="text-sm text-red-400">{state.error}</p>}
-        <button disabled={pending} className="w-full rounded-lg bg-cyan-400 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
+        <button disabled={pending} className="w-full rounded-lg bg-gold py-2.5 text-sm font-semibold text-wine-ink disabled:opacity-60">
           {pending ? "Please wait…" : isReg ? "Sign up" : "Log in"}
         </button>
         <p className="text-center text-sm text-white/60">
           {isReg ? "Already have an account? " : "New here? "}
-          <Link href={isReg ? "/login" : "/register"} className="text-cyan-400">
+          <Link href={isReg ? "/login" : "/register"} className="text-gold">
             {isReg ? "Log in" : "Create an account"}
           </Link>
         </p>

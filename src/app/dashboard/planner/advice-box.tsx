@@ -5,12 +5,12 @@ import { askAI, type AdviceState } from "../../planner-actions";
 export default function AdviceBox({ start, hours }: { start: string; hours: number }) {
   const [state, action, pending] = useActionState<AdviceState, FormData>(askAI, {});
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-violet-400/30 bg-violet-400/5 p-4">
+    <form action={action} className="space-y-3 rounded-2xl border border-rose/30 bg-rose/5 p-4">
       <input type="hidden" name="start" value={start} />
       <input type="hidden" name="hours" value={hours} />
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-violet-300">AI coach</h2>
-        <button disabled={pending} className="rounded-lg bg-violet-400 px-3 py-1.5 text-xs font-semibold text-black disabled:opacity-60">
+        <h2 className="text-sm font-medium text-rose">AI coach</h2>
+        <button disabled={pending} className="rounded-lg bg-rose px-3 py-1.5 text-xs font-semibold text-wine-ink disabled:opacity-60">
           {pending ? "Thinking…" : "Get AI advice"}
         </button>
       </div>

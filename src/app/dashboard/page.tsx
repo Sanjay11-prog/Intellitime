@@ -45,8 +45,8 @@ export default async function Dashboard() {
       </section>
 
       {(overdue > 0 || dueToday > 0) && (
-        <section className="rounded-2xl border border-cyan-400/30 bg-cyan-400/5 p-4" data-testid="focus">
-          <h2 className="text-sm font-medium text-cyan-300">Focus today</h2>
+        <section className="rounded-2xl border border-gold/30 bg-gold/5 p-4" data-testid="focus">
+          <h2 className="text-sm font-medium text-gold-light">Focus today</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {open
               .filter((t) => t.due_date && t.due_date <= today)
@@ -65,7 +65,7 @@ export default async function Dashboard() {
 
       <form action={addTask} className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <TaskFields />
-        <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-black">Add task</button>
+        <button className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-wine-ink">Add task</button>
       </form>
 
       <section className="space-y-3">

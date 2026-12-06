@@ -13,7 +13,7 @@ export default function TaskItem({ task, today }: { task: Task; today: string })
       <div className="flex items-start gap-3">
         <form action={toggleTask}>
           <input type="hidden" name="id" value={task.id} />
-          <button aria-label={done ? "Mark as not done" : "Mark as done"} className={`mt-0.5 h-5 w-5 rounded-full border ${done ? "border-cyan-400 bg-cyan-400" : "border-white/30"}`} />
+          <button aria-label={done ? "Mark as not done" : "Mark as done"} className={`mt-0.5 h-5 w-5 rounded-full border ${done ? "border-gold bg-gold" : "border-white/30"}`} />
         </form>
         <div className="min-w-0 flex-1">
           <p className={`font-medium ${done ? "text-white/40 line-through" : ""}`}>{task.title}</p>
@@ -29,11 +29,11 @@ export default function TaskItem({ task, today }: { task: Task; today: string })
             {task.est_minutes && <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/60">{task.est_minutes} min</span>}
           </div>
           <details className="mt-3">
-            <summary className="cursor-pointer text-xs text-cyan-400">Edit</summary>
+            <summary className="cursor-pointer text-xs text-gold">Edit</summary>
             <form action={updateTask} className="mt-2 space-y-2">
               <input type="hidden" name="id" value={task.id} />
               <TaskFields task={task} />
-              <button className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-black">Save</button>
+              <button className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-wine-ink">Save</button>
             </form>
           </details>
         </div>

@@ -2,7 +2,16 @@
 
 :root { color-scheme: dark; }
 body {
-  background: #0b1020;
-  color: #f1f5f9;
+  background: #1c0a12;
+  color: #f5ebe0;
   font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+@theme {
+  --color-white: #f5ebe0;
+  --color-gold: #d4b483;
+  --color-gold-light: #e8d5b0;
+  --color-rose: #c98a9a;
+  --color-wine: #1c0a12;
+  --color-wine-ink: #2a0a14;
 }

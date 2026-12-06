@@ -7,7 +7,7 @@ import { analyze, resolveRange, todayIn, MAX_CUSTOM_DAYS, type TaskEvent } from 
 import Nav from "../nav";
 import TrendChart from "./trend-chart";
 
-const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
+const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-gold";
 const PRI_LABEL = { 1: "High", 2: "Medium", 3: "Low" } as const;
 const PRI_BAR = { 1: "bg-red-400", 2: "bg-amber-400", 3: "bg-emerald-400" } as const;
 const RANGES = [
@@ -76,7 +76,7 @@ export default async function AnalyticsPage({
       {a.snapshot.total === 0 ? (
         <section className="rounded-2xl border border-dashed border-white/15 p-8 text-center">
           <p className="text-sm text-white/60">No analytics yet. Analytics are built from your real tasks.</p>
-          <Link href="/dashboard" className="mt-3 inline-block rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-black">Add your first task</Link>
+          <Link href="/dashboard" className="mt-3 inline-block rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-wine-ink">Add your first task</Link>
         </section>
       ) : (
         <>

@@ -59,11 +59,11 @@ export default function TrendChart({ daily }: { daily: DayPoint[] }) {
                   onClick={() => setSel(sel === i ? null : i)}
                   onMouseEnter={() => setSel(i)}
                   onFocus={() => setSel(i)}
-                  className={`flex h-full min-w-0 flex-1 items-end justify-center gap-px rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 ${sel === i ? "bg-white/10" : "hover:bg-white/5"}`}
+                  className={`flex h-full min-w-0 flex-1 items-end justify-center gap-px rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${sel === i ? "bg-white/10" : "hover:bg-white/5"}`}
                 >
                   <span className="flex h-full w-full max-w-5 items-end" aria-hidden="true">
-                    <span style={{ height: pct(b.completed), minHeight: b.completed > 0 ? 2 : 0 }} className="relative w-full rounded-t bg-cyan-400">
-                      {showValues && b.completed > 0 && <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10px] leading-none text-cyan-200">{b.completed}</span>}
+                    <span style={{ height: pct(b.completed), minHeight: b.completed > 0 ? 2 : 0 }} className="relative w-full rounded-t bg-gold">
+                      {showValues && b.completed > 0 && <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10px] leading-none text-gold-light">{b.completed}</span>}
                     </span>
                   </span>
                   <span className="flex h-full w-full max-w-5 items-end" aria-hidden="true">
@@ -86,7 +86,7 @@ export default function TrendChart({ daily }: { daily: DayPoint[] }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/40">
-        <span><span className="text-cyan-300">■</span> completed &nbsp;<span className="text-white/40">■</span> created</span>
+        <span><span className="text-gold-light">■</span> completed &nbsp;<span className="text-white/40">■</span> created</span>
         {weekly && <span>Each bar group is one week, because this range is longer than {DAILY_MAX_DAYS} days.</span>}
       </div>
 

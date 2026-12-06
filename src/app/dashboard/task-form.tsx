@@ -1,7 +1,7 @@
 import type { Task } from "@/lib/db";
 
 const field =
-  "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
+  "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-gold";
 
 export default function TaskFields({ task }: { task?: Task }) {
   return (

@@ -5,7 +5,7 @@ import { listTimezones, isStorableTimezone } from "@/lib/timezones";
 import Nav from "../nav";
 import { saveTimezone, resetTimezoneToAuto } from "../../tz-actions";
 
-const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
+const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-gold";
 
 function timeNow(tz: string | null) {
   try {
@@ -50,7 +50,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               {zones.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </label>
-          <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-black">Save</button>
+          <button className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-wine-ink">Save</button>
         </form>
         {manual && (
           <form action={resetTimezoneToAuto}>

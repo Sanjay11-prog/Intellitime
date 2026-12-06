@@ -23,7 +23,7 @@ export default function AnalyticsError({ error, retry }: { error: unknown; retry
           Something went wrong on our side. Your tasks are safe. Please try again, and if it keeps happening, go back to your dashboard.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onClick={() => retry()} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-black">
+          <button type="button" onClick={() => retry()} className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-wine-ink">
             Try again
           </button>
           <Link href="/dashboard" className="rounded-lg border border-white/15 px-4 py-2 text-sm">
