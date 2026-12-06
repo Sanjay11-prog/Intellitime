@@ -4,7 +4,7 @@ import { db, type Task } from "@/lib/db";
 import { todayIn } from "@/lib/analytics";
 import { aiEnabled } from "@/lib/gemini";
 import { buildPlan, parseWindow, DEFAULT_MIN } from "@/lib/planner";
-import { deadlineRisks } from "@/lib/schedule";
+import { deadlineRisks, forecast } from "@/lib/schedule";
 import Nav from "../nav";
 import AdviceBox from "./advice-box";
 
@@ -21,6 +21,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
   const plan = buildPlan(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
   const hasOpen = plan.blocks.length + plan.overflow.length > 0;
   const risks = deadlineRisks(plan.overflow, today);
+  const fc = forecast(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes }, buildPlan);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
@@ -74,7 +75,30 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
         </section>
       )}
 
-      {hasOpen && (aiEnabled()
+      {hasOpen && (
+        <section className="space-y-2" data-testid="forecast">
+          <h2 className="text-sm font-medium uppercase tracking-wide text-white/50">Next 7 days</h2>
+          <div className="glass space-y-2 rounded-2xl border border-white/10 p-4 text-sm">
+            {fc.days.map((d) => (
+              <div key={d.date} data-testid="forecast-day">
+                <p className="text-white/70"><span className="tabular-nums">{d.date}</span> <span className="text-white/40">· {d.usedMinutes} of {d.availableMinutes} min</span></p>
+                {d.blocks.length > 0 && <p className="text-white/60">{d.blocks.map((b) => b.task.title).join(", ")}</p>}
+              </div>
+            ))}
+          </div>
+          {fc.misses.length > 0 && (
+            <div role="alert" data-testid="forecast-misses" className="rounded-xl border border-red-400/60 glass p-3 text-sm">
+              <p className="font-medium text-red-300">May miss deadline</p>
+              <ul className="mt-1 space-y-1 text-white/70">
+                {fc.misses.map((m) => <li key={m.task.id}>{m.task.title} <span className="text-white/50">({m.message})</span></li>)}
+              </ul>
+            </div>
+          )}
+          {fc.unplaced.length > 0 && <p className="text-xs text-white/40">{fc.unplaced.length} open task{fc.unplaced.length === 1 ? "" : "s"} did not fit in the next 7 days.</p>}
+        </section>
+      )}
+
+{hasOpen && (aiEnabled()
         ? <AdviceBox start={w.startStr} hours={w.hours} />
         : <p className="rounded-xl border border-white/10 p-4 text-sm text-white/50" data-testid="ai-off">AI coach is off. Add GEMINI_API_KEY to .env.local and restart the server to turn it on. The plan above works without it.</p>)}
     </main>

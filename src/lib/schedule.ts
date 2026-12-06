@@ -1,5 +1,5 @@
 import type { Task } from "./db";
-import type { Plan } from "./planner";
+import type { Block, Plan } from "./planner";
 
 export type Risk = { task: Task; level: "overdue" | "today" | "tomorrow"; message: string };
 
@@ -22,4 +22,41 @@ export function deadlineRisks(overflow: Plan["overflow"], today: string): Risk[]
     else if (d === 1) out.push({ task, level: "tomorrow", message: "Due tomorrow and does not fit today" });
   }
   return out.sort((x, y) => RANK[x.level] - RANK[y.level] || x.task.id - y.task.id);
+}
+
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+type Win = { today: string; startMin: number; availableMinutes: number };
+export type PlanFn = (tasks: Task[], o: Win) => Plan;
+export type ForecastDay = { date: string; blocks: Block[]; usedMinutes: number; availableMinutes: number };
+export type Miss = { task: Task; scheduledFor: string | null; message: string };
+export type Forecast = { days: ForecastDay[]; unplaced: Task[]; misses: Miss[] };
+
+export const FORECAST_DAYS = 7;
+
+// Runs the day planner for each of the next 7 days. Pure: the planner is passed in.
+export function forecast(tasks: Task[], o: Win, plan: PlanFn): Forecast {
+  let left = tasks.filter((t) => t.status === "todo");
+  const days: ForecastDay[] = [];
+  const misses: Miss[] = [];
+  for (let i = 0; i < FORECAST_DAYS; i++) {
+    const date = addDays(o.today, i);
+    const p = plan(left, { today: date, startMin: o.startMin, availableMinutes: o.availableMinutes });
+    days.push({ date, blocks: p.blocks, usedMinutes: p.usedMinutes, availableMinutes: p.availableMinutes });
+    for (const b of p.blocks) {
+      const due = b.task.due_date;
+      if (i > 0 && due && date > due) misses.push({ task: b.task, scheduledFor: date, message: `Planned for ${date}, after its deadline (${due})` });
+    }
+    const placed = new Set(p.blocks.map((b) => b.task.id));
+    left = left.filter((t) => !placed.has(t.id));
+  }
+  const last = days[days.length - 1].date;
+  for (const t of left) {
+    if (t.due_date && t.due_date <= last) misses.push({ task: t, scheduledFor: null, message: `Does not fit in the next ${FORECAST_DAYS} days (due ${t.due_date})` });
+  }
+  misses.sort((a, b) => (a.task.due_date ?? "").localeCompare(b.task.due_date ?? "") || a.task.id - b.task.id);
+  return { days, unplaced: left, misses };
 }
