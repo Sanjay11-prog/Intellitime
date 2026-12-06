@@ -21,10 +21,10 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `
 
 function Card({ label, value, sub, id }: { label: string; value: string | number; sub?: string; id: string }) {
   return (
-    <div className="rounded-xl border border-white/10 glass p-4">
-      <p className="text-2xl font-semibold" data-stat={id}>{value}</p>
+    <div className={`rounded-xl border glass p-4 ${id === "overdue" && Number(value) > 0 ? "border-red-400/70" : "border-white/10"}`}>
+      <p className={`text-2xl font-semibold ${id === "overdue" && Number(value) > 0 ? "text-red-300" : ""}`} data-stat={id}>{value}</p>
       <p className="text-xs text-white/50">{label}</p>
-      {sub && <p className="mt-1 text-xs text-white/35">{sub}</p>}
+      {sub && <p className="mt-1 text-xs text-white/35">{sub}</p>}{id === "overdue" && Number(value) > 0 && <p className="mt-1 text-xs text-red-300">past due, still open</p>}
     </div>
   );
 }
