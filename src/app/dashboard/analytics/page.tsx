@@ -2,10 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { db, type Task } from "@/lib/db";
-import { todayStr } from "@/lib/dates";
 import { DEFAULT_MIN } from "@/lib/planner";
-import { analyze, resolveRange, MAX_CUSTOM_DAYS } from "@/lib/analytics";
+import { analyze, resolveRange, todayIn, MAX_CUSTOM_DAYS, type TaskEvent } from "@/lib/analytics";
 import Nav from "../nav";
+import TzSync from "./tz-sync";
 
 const field = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-cyan-400";
 const PRI_LABEL = { 1: "High", 2: "Medium", 3: "Low" } as const;
@@ -37,11 +37,15 @@ export default async function AnalyticsPage({
   const user = await getUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
-  const today = todayStr();
+  const tz = (db.prepare("SELECT timezone FROM users WHERE id = ?").get(user.id) as { timezone: string | null } | undefined)?.timezone ?? null;
+  const today = todayIn(tz);
   const range = resolveRange(sp, today);
 
   const tasks = db.prepare("SELECT * FROM tasks WHERE user_id = ?").all(user.id) as Task[];
-  const a = analyze(tasks, range, today, DEFAULT_MIN);
+  const events = db
+    .prepare("SELECT id, task_id, type, at, priority, due_date, est_minutes FROM task_events WHERE user_id = ? ORDER BY id")
+    .all(user.id) as TaskEvent[];
+  const a = analyze(tasks, events, range, today, DEFAULT_MIN, tz);
   const chartMax = Math.max(1, ...a.daily.flatMap((d) => [d.created, d.completed]));
   const pill = (on: boolean) =>
     `rounded-lg px-3 py-1.5 text-sm ${on ? "bg-white/10 text-white" : "text-white/50 hover:text-white"}`;
@@ -49,6 +53,7 @@ export default async function AnalyticsPage({
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">
       <Nav name={user.name} active="analytics" />
+      <TzSync current={tz} />
 
       <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <div className="flex flex-wrap gap-1" aria-label="Date range">
@@ -56,7 +61,7 @@ export default async function AnalyticsPage({
             <Link key={k} href={`?range=${k}`} className={pill(range.key === k)}>{l}</Link>
           ))}
         </div>
-        <form className="flex flex-wrap items-end gap-3">
+        <form key={`${range.from}_${range.to}`} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="range" value="custom" />
           <label className="text-xs text-white/50">From
             <input type="date" name="from" max={today} defaultValue={range.from} className={`${field} mt-1 block`} />
@@ -185,7 +190,7 @@ export default async function AnalyticsPage({
           </section>
 
           <p className="text-xs text-white/30">
-            Dates use this device&apos;s server time zone. Only tasks that currently exist are counted, and a task you reopen or delete leaves no history yet.
+            Dates use your time zone{tz ? ` (${tz})` : ""}. Period numbers come from your task history log: undone completions don&apos;t count, and tasks completed before being deleted still do. History starts from when each task was created or completed.
           </p>
         </>
       )}

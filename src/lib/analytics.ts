@@ -31,15 +31,46 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((da.getTime() - db.getTime()) / 86400000);
 }
 
-// completed_at / created_at are stored as UTC "YYYY-MM-DD HH:MM:SS".
-// Convert to a local calendar date (the server's time zone; per-user time zones come in 6B).
-export function localDateFromUtcStamp(s: string | null): string | null {
+// Stored timestamps are UTC "YYYY-MM-DD HH:MM:SS". These helpers turn them into calendar
+// dates in the user's own time zone (falls back to the server's zone if none/invalid).
+const tzOk = new Map<string, boolean>();
+export function isValidTimezone(tz: string): boolean {
+  let ok = tzOk.get(tz);
+  if (ok === undefined) {
+    try { new Intl.DateTimeFormat("en-CA", { timeZone: tz }); ok = true; } catch { ok = false; }
+    tzOk.set(tz, ok);
+  }
+  return ok;
+}
+
+const fmtCache = new Map<string, Intl.DateTimeFormat>();
+function dateFmt(tz?: string | null): Intl.DateTimeFormat {
+  const key = tz && isValidTimezone(tz) ? tz : "";
+  let f = fmtCache.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-CA", { ...(key ? { timeZone: key } : {}), year: "numeric", month: "2-digit", day: "2-digit" });
+    fmtCache.set(key, f);
+  }
+  return f;
+}
+
+function ymdIn(d: Date, tz?: string | null): string {
+  const p = dateFmt(tz).formatToParts(d);
+  const get = (t: string) => p.find((x) => x.type === t)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+export function todayIn(tz?: string | null, now = new Date()): string {
+  return ymdIn(now, tz);
+}
+
+export function localDateFromUtcStamp(s: string | null, tz?: string | null): string | null {
   if (!s) return null;
   const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/.exec(s);
   if (!m) return null;
   const dt = new Date(`${m[1]}T${m[2]}Z`);
   if (Number.isNaN(dt.getTime())) return null;
-  return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+  return ymdIn(dt, tz);
 }
 
 export function resolveRange(sp: { range?: string; from?: string; to?: string }, today: string): Range {
@@ -60,6 +91,10 @@ export function resolveRange(sp: { range?: string; from?: string; to?: string },
 }
 
 export type PriorityRow = { priority: 1 | 2 | 3; open: number; done: number; overdue: number; completedInRange: number };
+export type TaskEvent = {
+  id: number; task_id: number; type: "created" | "completed" | "reopened" | "deleted";
+  at: string; priority: number | null; due_date: string | null; est_minutes: number | null;
+};
 export type Analytics = {
   range: Range;
   snapshot: { total: number; open: number; done: number; completionPct: number | null; overdue: number };
@@ -75,7 +110,12 @@ export type Analytics = {
   insights: string[];
 };
 
-export function analyze(tasks: Task[], range: Range, today: string, defaultMinutes: number): Analytics {
+// Snapshot numbers (open/done/overdue) come from the tasks table.
+// Period numbers (created/completed/on-time/effort) come from the task_events history, so
+// completed-then-deleted tasks still count, and a completion that was undone does not.
+export function analyze(
+  tasks: Task[], events: TaskEvent[], range: Range, today: string, defaultMinutes: number, tz?: string | null
+): Analytics {
   const open = tasks.filter((t) => t.status === "todo");
   const done = tasks.filter((t) => t.status === "done");
   const isOverdue = (t: Task) => t.status === "todo" && !!t.due_date && t.due_date < today;
@@ -93,35 +133,38 @@ export function analyze(tasks: Task[], range: Range, today: string, defaultMinut
     dueInRange: 0, dueDone: 0, dueMissed: 0, estMinutesCompleted: 0, completedWithoutEstimate: 0,
   };
   const byPriority: PriorityRow[] = ([1, 2, 3] as const).map((priority) => ({ priority, open: 0, done: 0, overdue: 0, completedInRange: 0 }));
-  const row = (p: number) => byPriority[(p >= 1 && p <= 3 ? p : 2) - 1];
+  const row = (p: number | null) => byPriority[(p !== null && p >= 1 && p <= 3 ? p : 2) - 1];
 
   for (const t of tasks) {
     const r = row(t.priority);
     if (t.status === "todo") { r.open++; if (isOverdue(t)) r.overdue++; } else r.done++;
-
-    const c = localDateFromUtcStamp(t.created_at);
-    if (c && idx.has(c)) { daily[idx.get(c)!].created++; period.created++; }
-
     if (t.due_date && t.due_date >= range.from && t.due_date <= range.to) {
       period.dueInRange++;
       if (t.status === "done") period.dueDone++;
       else if (t.due_date < today) period.dueMissed++;
     }
+  }
 
-    if (t.status === "done") {
-      const d = localDateFromUtcStamp(t.completed_at);
-      if (d && idx.has(d)) {
-        daily[idx.get(d)!].completed++;
-        period.completed++;
-        r.completedInRange++;
-        const dt = parseYmd(d);
-        if (dt) weekday[(dt.getUTCDay() + 6) % 7]++;
-        if (!t.due_date) period.noDeadline++;
-        else if (d <= t.due_date) period.onTime++;
-        else period.late++;
-        if (t.est_minutes) period.estMinutesCompleted += t.est_minutes;
-        else period.completedWithoutEstimate++;
-      }
+  // A completion is cancelled if the same task was reopened afterwards.
+  const lastReopen = new Map<number, number>();
+  for (const e of events) if (e.type === "reopened") lastReopen.set(e.task_id, Math.max(lastReopen.get(e.task_id) ?? 0, e.id));
+
+  for (const e of events) {
+    const d = localDateFromUtcStamp(e.at, tz);
+    if (!d || !idx.has(d)) continue;
+    if (e.type === "created") { daily[idx.get(d)!].created++; period.created++; }
+    else if (e.type === "completed") {
+      if ((lastReopen.get(e.task_id) ?? 0) > e.id) continue;
+      daily[idx.get(d)!].completed++;
+      period.completed++;
+      row(e.priority).completedInRange++;
+      const dt = parseYmd(d);
+      if (dt) weekday[(dt.getUTCDay() + 6) % 7]++;
+      if (!e.due_date) period.noDeadline++;
+      else if (d <= e.due_date) period.onTime++;
+      else period.late++;
+      if (e.est_minutes) period.estMinutesCompleted += e.est_minutes;
+      else period.completedWithoutEstimate++;
     }
   }
 
