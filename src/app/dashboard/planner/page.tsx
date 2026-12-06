@@ -21,7 +21,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
   const plan = buildPlan(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes });
   const hasOpen = plan.blocks.length + plan.overflow.length > 0;
   const risks = deadlineRisks(plan.overflow, today);
-  const fc = forecast(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes }, buildPlan);
+  const fc = forecast(tasks, { today, startMin: w.startMin, availableMinutes: w.availableMinutes, laterMinutes: Math.round(w.hours * 60) }, buildPlan);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6 sm:p-8">

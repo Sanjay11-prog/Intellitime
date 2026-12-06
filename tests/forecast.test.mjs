@@ -72,3 +72,34 @@ test("forecast: done tasks are ignored", () => {
   const f = run([task({ status: "done", est_minutes: 30 })]);
   assert.ok(f.days.every((d) => d.blocks.length === 0));
 });
+
+test("forecast: later days start at 09:00 even if today starts late", () => {
+  const late = { today: TODAY, startMin: 1200, availableMinutes: 240, laterMinutes: 240 };
+  const a = task({ est_minutes: 60 }), b = task({ est_minutes: 60 });
+  const f = forecast([a, b], late, buildPlan);
+  assert.equal(f.days[0].availableMinutes, 240);
+  assert.equal(f.days[1].availableMinutes, 240);
+  assert.deepEqual(f.days[0].blocks.map((x) => x.task.id), [a.id, b.id]);
+});
+
+test("forecast: later days use the hours chosen, capped at the end of the day", () => {
+  const w = { today: TODAY, startMin: 1200, availableMinutes: 60, laterMinutes: 720 };
+  const f = forecast([], w, buildPlan);
+  assert.equal(f.days[0].availableMinutes, 60);
+  assert.equal(f.days[1].availableMinutes, 720);
+});
+
+test("forecast: later days start at 09:00", () => {
+  const w = { today: TODAY, startMin: 1200, availableMinutes: 240, laterMinutes: 240 };
+  const a = task({ est_minutes: 200 }), b = task({ est_minutes: 200 });
+  const f = forecast([a, b], w, buildPlan);
+  assert.equal(f.days[1].blocks[0].task.id, b.id);
+  assert.equal(f.days[1].blocks[0].start, "09:00");
+});
+
+test("forecast: later days are capped at the end of the day", () => {
+  const w = { today: TODAY, startMin: 1200, availableMinutes: 60, laterMinutes: 1000 };
+  const f = forecast([], w, buildPlan);
+  assert.equal(f.days[0].availableMinutes, 60);
+  assert.equal(f.days[1].availableMinutes, 900);
+});

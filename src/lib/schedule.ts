@@ -36,15 +36,18 @@ export type Miss = { task: Task; scheduledFor: string | null; message: string };
 export type Forecast = { days: ForecastDay[]; unplaced: Task[]; misses: Miss[] };
 
 export const FORECAST_DAYS = 7;
+const LATER_START = 540; // later days start at 09:00
 
 // Runs the day planner for each of the next 7 days. Pure: the planner is passed in.
-export function forecast(tasks: Task[], o: Win, plan: PlanFn): Forecast {
+export function forecast(tasks: Task[], o: Win & { laterMinutes?: number }, plan: PlanFn): Forecast {
   let left = tasks.filter((t) => t.status === "todo");
   const days: ForecastDay[] = [];
   const misses: Miss[] = [];
   for (let i = 0; i < FORECAST_DAYS; i++) {
     const date = addDays(o.today, i);
-    const p = plan(left, { today: date, startMin: o.startMin, availableMinutes: o.availableMinutes });
+    const startMin = i === 0 ? o.startMin : LATER_START;
+    const avail = i === 0 ? o.availableMinutes : Math.min(o.laterMinutes ?? o.availableMinutes, 1440 - LATER_START);
+    const p = plan(left, { today: date, startMin, availableMinutes: avail });
     days.push({ date, blocks: p.blocks, usedMinutes: p.usedMinutes, availableMinutes: p.availableMinutes });
     for (const b of p.blocks) {
       const due = b.task.due_date;
